@@ -1,6 +1,11 @@
-// Configurações do seu projeto Supabase
-const SUPABASE_URL = 'https://lwdgamxwwgurknaoqset.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx3ZGdhbXh3d2d1cmtuYW9xc2V0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg3MDE2NTEsImV4cCI6MjA4NDI3NzY1MX0.th70GFLc6MRNI-oBvphoi2dkOCqqfCY1ER4LHSFsjsY'; // Mantenha sua chave real aqui
+// Configuração central do Supabase (projeto "Pizza core").
+// Esta é a ÚNICA fonte da URL e da chave publicável: todas as páginas
+// (login, cadastro, recuperação de senha e dashboard) carregam este
+// arquivo depois do supabase-js e usam `supabaseClient` / `checkAuth`.
+// A chave publicável é pública por natureza (vai no cliente web);
+// quem protege os dados é o RLS por usuário no banco.
+const SUPABASE_URL = 'https://mkysdxqdkbhaeqzlmixw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_CKphalBQhWoCx6wp7CBxOQ_KIUzWblD';
 
 // Inicializa o cliente com um nome único para evitar erros de 'undefined'
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -11,7 +16,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
  */
 async function checkAuth() {
     const { data: { user }, error } = await supabaseClient.auth.getUser();
-    
+
     // Se houver erro ou não houver usuário logado
     if (error || !user) {
         // Só redireciona se não estivermos na página de login ou cadastro

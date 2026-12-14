@@ -4,30 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PizzaCore | Login</title>
-    <link rel="icon" type="image/png" href="https://lwdgamxwwgurknaoqset.supabase.co/storage/v1/object/public/imagens/icone.png">
-    <link rel="apple-touch-icon" href="https://lwdgamxwwgurknaoqset.supabase.co/storage/v1/object/public/imagens/icone.png">
+    <link rel="icon" type="image/png" href="https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/imagens/icone.png">
+    <link rel="apple-touch-icon" href="https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/imagens/icone.png">
     <link rel="stylesheet" href="auth-styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
 
 
 </head>
 <body>
     <div id="loader-overlay" class="loader-overlay" style="display: none;">
         <div class="loader-content">
-            <img src="https://lwdgamxwwgurknaoqset.supabase.co/storage/v1/object/public/imagens/image-removebg-preview%20(12).png" alt="Logo" class="logo-loader">
+            <img src="https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/imagens/image-removebg-preview%20(12).png" alt="Logo" class="logo-loader">
             <div class="spinner"></div>
             <p>Preparando sua pizza...</p>
         </div>
     </div>
     <div class="login-wrapper">
         <div class="logo-container">
-            <img src="https://lwdgamxwwgurknaoqset.supabase.co/storage/v1/object/public/imagens/image-removebg-preview%20(12).png" alt="Ícone Pizza" class="logo-image">
+            <img src="https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/imagens/image-removebg-preview%20(12).png" alt="Ícone Pizza" class="logo-image">
         </div>
 
         <div class="card">
             <h1>Bem-vindo de volta!</h1>
+            <p id="accountDeletedMessage" style="display: none; color: #18794e; font-weight: 700; text-align: center;">Sua conta foi excluída.</p>
             
             <form id="loginForm">
                 <div class="input-group">
@@ -54,10 +56,10 @@
         </div>
 
         <script>
-            // --- CONFIGURAÇÃO DO SUPABASE ---
-            const SUPABASE_URL = 'https://lwdgamxwwgurknaoqset.supabase.co';
-            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx3ZGdhbXh3d2d1cmtuYW9xc2V0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg3MDE2NTEsImV4cCI6MjA4NDI3NzY1MX0.th70GFLc6MRNI-oBvphoi2dkOCqqfCY1ER4LHSFsjsY'; 
-            const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+            if (new URLSearchParams(window.location.search).get('conta-excluida') === '1') {
+                document.getElementById('accountDeletedMessage').style.display = 'block';
+            }
 
             function toggleVisibility(inputId, icon) {
                 const input = document.getElementById(inputId);

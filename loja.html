@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PizzaCore — Peça sua pizza</title>
+  <meta name="description" content="Monte seu pedido na PizzaCore e envie pelo WhatsApp, sem precisar criar conta.">
+  <link rel="icon" href="https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/imagens/icone.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #111111;
+      --yellow: #ffea00;
+      --orange: #fb4b02;
+      --cream: #fff8e7;
+      --muted: #666666;
+      --border: #eadfc8;
+      --green: #128c4a;
+      --shadow: 0 18px 45px rgba(0,0,0,.14);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Montserrat, Arial, sans-serif;
+      color: var(--black);
+      background: var(--cream);
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 4vw, 48px);
+      background: rgba(17,17,17,.96);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 22px; }
+    .brand img { width: 46px; height: 46px; object-fit: contain; }
+    .brand span { color: var(--yellow); }
+    .cart-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 18px;
+      background: var(--yellow);
+      color: #000;
+      font-weight: 900;
+    }
+    .hero {
+      padding: clamp(42px, 7vw, 84px) clamp(16px, 5vw, 64px);
+      background:
+        radial-gradient(circle at 85% 20%, rgba(255,234,0,.95) 0 90px, transparent 91px),
+        radial-gradient(circle at 78% 72%, rgba(251,75,2,.9) 0 54px, transparent 55px),
+        linear-gradient(135deg, #111 0%, #2b1608 58%, #fb4b02 130%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .hero-inner { max-width: 1180px; margin: 0 auto; }
+    .eyebrow { color: var(--yellow); font-weight: 900; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; }
+    h1 { max-width: 760px; margin: 12px 0; font-size: clamp(40px, 7vw, 76px); line-height: .98; }
+    .hero p { max-width: 650px; color: #fff3d6; font-size: clamp(16px, 2vw, 20px); line-height: 1.55; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .hero-badges span { border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+    main { max-width: 1180px; margin: 0 auto; padding: 34px clamp(16px, 4vw, 40px) 70px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+    h2 { margin: 0; font-size: clamp(28px, 4vw, 42px); }
+    .section-head p { margin: 6px 0 0; color: var(--muted); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-weight: 800;
+    }
+    .filter.active { background: var(--black); color: var(--yellow); border-color: var(--black); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .pizza-card {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(80,50,0,.08);
+    }
+    .pizza-art {
+      height: 210px;
+      overflow: hidden;
+      background: #f3e8cf;
+    }
+    .pizza-art img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .pizza-body { display: flex; flex: 1; flex-direction: column; padding: 18px; }
+    .pizza-body h3 { margin: 0 0 8px; font-size: 21px; }
+    .pizza-body p { margin: 0 0 16px; color: var(--muted); line-height: 1.45; font-size: 14px; }
+    label { display: block; font-size: 12px; font-weight: 900; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+    select, input, textarea {
+      width: 100%;
+      border: 1px solid #d8cbb2;
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--black);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .extras { display: grid; gap: 7px; margin: 14px 0; }
+    .extras label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .extras input { width: auto; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+    .price { font-size: 21px; font-weight: 900; }
+    .add-button, .primary-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 10px 22px rgba(251,75,2,.25);
+    }
+    .add-button:hover, .primary-button:hover { filter: brightness(.96); }
+    .checkout-layout { max-width: 860px; margin: 0 auto; }
+    .order-step { display: none; }
+    .order-step.active { display: block; }
+    .steps-progress {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 860px;
+      margin: 0 auto 26px;
+    }
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,.72);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .step-indicator span {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border-radius: 50%;
+      background: #eee2c8;
+      color: #6b5a35;
+    }
+    .step-indicator.active { background: #171717; color: #fff; border-color: #171717; }
+    .step-indicator.active span { background: var(--yellow); color: #000; }
+    .step-indicator.done { color: #087a35; border-color: #a9dfbd; background: #eefaf2; }
+    .step-indicator.done span { background: #128c4a; color: #fff; }
+    .cart-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: min(1120px, calc(100% - 32px));
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: #171717;
+      color: #fff;
+      box-shadow: 0 18px 42px rgba(0,0,0,.28);
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, calc(100% + 32px));
+      transition: opacity .28s ease, transform .28s ease, visibility .28s ease;
+    }
+    .cart-bar.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    .cart-popup-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,.16);
+    }
+    .cart-popup-progress span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--yellow);
+      transform-origin: left center;
+    }
+    .cart-popup-progress span.running {
+      animation: cart-popup-countdown 10s linear forwards;
+    }
+    @keyframes cart-popup-countdown {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    .cart-bar-actions { display: flex; align-items: center; gap: 10px; }
+    .cart-bar .cart-close {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,.28) !important;
+      background: transparent;
+      color: #fff;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .cart-bar strong { display: block; font-size: 17px; }
+    .cart-bar small { color: #d8d0bf; }
+    .cart-bar button, .step-actions button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-weight: 900;
+    }
+    .cart-bar button, .step-next { background: var(--orange); color: #fff; }
+    .cart-bar button:disabled, .step-next:disabled { opacity: .45; cursor: not-allowed; }
+    .step-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .step-actions .step-next { flex: 1; }
+    .step-back { background: #fff; color: #171717; border: 1px solid var(--border) !important; }
+    .checkout-secondary-actions { justify-content: space-between; }
+    .checkout-secondary-actions button {
+      background: var(--orange);
+      color: #fff;
+      border: 1px solid var(--orange) !important;
+    }
+    .checkout-secondary-actions button:hover { filter: brightness(.94); }
+    .fulfillment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+    .fulfillment-card {
+      position: relative;
+      display: block;
+      margin: 0;
+      padding: 18px;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      background: #fffdf7;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .fulfillment-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .fulfillment-card strong { display: block; font-size: 17px; margin-bottom: 6px; }
+    .fulfillment-card small { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .fulfillment-card .estimate { margin-top: 10px; color: var(--orange); font-weight: 900; }
+    .fulfillment-card:has(input:checked) {
+      border-color: var(--orange);
+      background: #fff3e8;
+      box-shadow: 0 10px 26px rgba(251,75,2,.14);
+    }
+    .final-summary {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #fff8e7;
+      border: 1px solid var(--border);
+    }
+    .final-summary .totals { border-top: 0; padding-top: 0; }
+    .confirmation-panel { text-align: center; }
+    .confirmation-icon {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: #e9f8ef;
+      color: #128c4a;
+      font-size: 38px;
+      font-weight: 900;
+    }
+    .confirmation-code {
+      display: inline-block;
+      margin: 8px 0 18px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #171717;
+      color: var(--yellow);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+    .confirmation-details {
+      display: grid;
+      gap: 8px;
+      margin: 0 auto 22px;
+      max-width: 560px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fffdf7;
+      text-align: left;
+      line-height: 1.5;
+    }
+    .confirmation-actions { display: grid; gap: 12px; max-width: 560px; margin: 0 auto; }
+    .confirmation-actions a {
+      display: block;
+      padding: 15px 20px;
+      border-radius: 999px;
+      background: #128c4a;
+      color: #fff;
+      font-weight: 900;
+      text-decoration: none;
+    }
+    .confirmation-actions button {
+      padding: 14px 20px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      font-weight: 900;
+    }
+    .inactivity-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(0,0,0,.58);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+    .inactivity-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .inactivity-card {
+      width: min(420px, 100%);
+      padding: 28px 24px;
+      border-radius: 26px;
+      background: #fff;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0,0,0,.35);
+      transform: translateY(14px) scale(.97);
+      transition: transform .25s ease;
+    }
+    .inactivity-overlay.visible .inactivity-card { transform: translateY(0) scale(1); }
+    .inactivity-card h2 { margin: 0 0 8px; }
+    .inactivity-card p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .inactivity-countdown {
+      display: grid;
+      place-items: center;
+      width: 96px;
+      height: 96px;
+      margin: 22px auto;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: #171717;
+      font-size: 46px;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 6px rgba(255,255,255,.55);
+    }
+    .inactivity-actions { display: grid; gap: 10px; }
+    .inactivity-actions button {
+      padding: 14px 18px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+    .inactivity-stay { border: 0; background: var(--orange); color: #fff; }
+    .inactivity-home { border: 1px solid var(--border); background: #fff; color: #171717; }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(18px, 3vw, 28px);
+      box-shadow: var(--shadow);
+    }
+    .panel h2 { font-size: 30px; margin-bottom: 8px; }
+    .panel .hint { color: var(--muted); line-height: 1.5; margin-top: 0; }
+    .cart-items { display: grid; gap: 12px; margin: 18px 0; }
+    .empty { border: 1px dashed #d8cbb2; border-radius: 16px; padding: 22px; text-align: center; color: var(--muted); }
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      border: 1px solid #f0e4cc;
+      border-radius: 16px;
+      padding: 13px;
+      background: #fffdf7;
+    }
+    .cart-item strong { display: block; margin-bottom: 4px; }
+    .cart-item small { color: var(--muted); line-height: 1.4; }
+    .qty { display: flex; align-items: center; gap: 8px; }
+    .qty button {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 900;
+    }
+    .totals { display: grid; gap: 8px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .totals div { display: flex; justify-content: space-between; gap: 16px; }
+    .totals .grand { font-size: 21px; font-weight: 900; }
+    .progress { height: 9px; border-radius: 999px; background: #f1e5cb; overflow: hidden; margin: 8px 0 4px; }
+    .progress span { display: block; height: 100%; width: 0; background: var(--green); transition: width .25s ease; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .address-section {
+      grid-column: 1 / -1;
+      border: 1px solid #f0e4cc;
+      border-radius: 18px;
+      padding: 16px;
+      background: #fffdf7;
+    }
+    .address-section h3 { margin: 0 0 4px; font-size: 17px; }
+    .address-section > p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .cep-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+    .cep-button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 16px;
+      background: #171717;
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .cep-button:disabled { opacity: .55; cursor: wait; }
+    .cep-status { display: none; margin-top: 8px; font-size: 13px; line-height: 1.4; }
+    .cep-status.show { display: block; }
+    .cep-status.success { color: #087a35; }
+    .cep-status.warning { color: #8a5a00; }
+    .cep-status.error { color: #b3261e; }
+    .address-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .address-grid .span-2 { grid-column: span 2; }
+    .primary-button { width: 100%; margin-top: 18px; padding: 15px 20px; font-size: 16px; }
+    .primary-button:disabled { opacity: .55; cursor: wait; }
+    .notice { display: none; border-radius: 16px; padding: 14px; margin-top: 16px; line-height: 1.5; font-size: 14px; }
+    .notice.show { display: block; }
+    .notice.success { background: #e9f8ef; border: 1px solid #a9dfbd; }
+    .notice.warning { background: #fff4d6; border: 1px solid #f2d27a; }
+    .notice a { color: var(--green); font-weight: 900; }
+    @media (max-width: 920px) {
+      .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .brand { font-size: 18px; }
+      .brand img { width: 38px; height: 38px; }
+      .cart-button { padding: 9px 12px; font-size: 13px; }
+      .section-head { align-items: start; flex-direction: column; }
+      .menu-grid, .form-grid { grid-template-columns: 1fr; }
+      .address-grid { grid-template-columns: 1fr 1fr; }
+      .address-grid .span-2 { grid-column: 1 / -1; }
+      .cep-row { grid-template-columns: 1fr; }
+      .cep-button { width: 100%; }
+      .steps-progress { grid-template-columns: 1fr; }
+      .step-indicator { padding: 9px 12px; }
+      .fulfillment-grid { grid-template-columns: 1fr; }
+      .cart-bar { align-items: stretch; flex-direction: column; }
+      .cart-bar-actions { width: 100%; }
+      .cart-bar-actions #continueToReview { flex: 1; }
+      .cart-bar .cart-close { width: 46px; flex: 0 0 46px; }
+      .step-actions button { width: 100%; }
+      .checkout-secondary-actions { flex-wrap: nowrap; }
+      .checkout-secondary-actions button {
+        width: auto;
+        flex: 1;
+        padding-inline: 12px;
+        font-size: 14px;
+      }
+      .pizza-art { height: 190px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img id="storeBrandLogo" src="https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/imagens/icone.png" alt="Logo PizzaCore">
+      <span id="storeBrandName">PizzaCore</span>
+    </div>
+    <button class="cart-button" type="button" onclick="goToStep(2)">
+      Meu pedido • <span id="cartCount">0</span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Pedido rápido, sem cadastro</div>
+      <h1>Sua pizza em poucos cliques.</h1>
+      <p>Escolha os sabores, revise seu pedido e finalize para entrega ou retirada no balcão.</p>
+      <div class="hero-badges">
+        <span id="freeDeliveryBadge">Entrega grátis acima de R$ 80</span>
+        <span>Pix, cartão ou dinheiro</span>
+        <span>Retirada em 20 min</span>
+        <span>Entrega em 30 a 45 min</span>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <nav class="steps-progress" aria-label="Etapas do pedido">
+      <div class="step-indicator active" data-step-indicator="1"><span>1</span> Escolha os sabores</div>
+      <div class="step-indicator" data-step-indicator="2"><span>2</span> Revise o pedido</div>
+      <div class="step-indicator" data-step-indicator="3"><span>3</span> Entrega ou retirada</div>
+      <div class="step-indicator" data-step-indicator="4"><span>4</span> Confirmação</div>
+    </nav>
+
+    <section class="order-step active" id="stepMenu">
+    <div class="section-head">
+      <div>
+        <h2>Cardápio</h2>
+        <p>Escolha o tamanho e os adicionais de cada pizza.</p>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter active" type="button" data-filter="todas">Todas</button>
+        <button class="filter" type="button" data-filter="salgada">Salgadas</button>
+        <button class="filter" type="button" data-filter="vegetariana">Vegetarianas</button>
+        <button class="filter" type="button" data-filter="doce">Doces</button>
+      </div>
+    </div>
+
+    <section class="menu-grid" id="menuGrid" aria-live="polite"></section>
+    <div class="cart-bar" id="cartBar">
+      <div class="cart-popup-progress" aria-hidden="true"><span id="cartPopupProgress"></span></div>
+      <div>
+        <strong id="cartBarTitle">Seu pedido está vazio</strong>
+        <small id="cartBarSubtitle">Escolha pelo menos um sabor para continuar.</small>
+      </div>
+      <div class="cart-bar-actions">
+        <button id="continueToReview" type="button" onclick="goToStep(2)" disabled>Revisar pedido</button>
+        <button class="cart-close" type="button" onclick="hideCartPopup()" aria-label="Fechar aviso do pedido">×</button>
+      </div>
+    </div>
+    </section>
+
+    <section class="order-step checkout-layout" id="stepReview">
+      <div class="panel">
+        <h2>Revise seu pedido</h2>
+        <p class="hint" id="freeDeliveryHint">Adicione itens para ver o total.</p>
+        <div class="progress" aria-hidden="true"><span id="freeDeliveryProgress"></span></div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="totals">
+          <div><span>Subtotal</span><strong id="reviewSubtotal">R$ 0,00</strong></div>
+          <div><span>Entrega ou retirada</span><strong>Escolha na próxima etapa</strong></div>
+          <div class="grand"><span>Subtotal do pedido</span><span id="reviewTotal">R$ 0,00</span></div>
+        </div>
+        <div class="step-actions">
+          <button class="step-back" type="button" onclick="goToStep(1)">Adicionar mais sabores</button>
+          <button class="step-next" id="continueToCheckout" type="button" onclick="goToStep(3)" disabled>Continuar para finalizar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="order-step checkout-layout" id="stepCheckout">
+      <form class="panel" id="checkoutForm" novalidate>
+        <h2>Como você quer receber?</h2>
+        <p class="hint">Escolha entrega ou retirada, informe seus dados e deixe a forma de pagamento definida antes de finalizar.</p>
+        <div class="fulfillment-grid" role="radiogroup" aria-label="Forma de recebimento">
+          <label class="fulfillment-card">
+            <input type="radio" name="fulfillmentType" value="delivery" checked onchange="setFulfillment('delivery')">
+            <strong>Entrega</strong>
+            <small>Receba no endereço informado abaixo.</small>
+            <small class="estimate">Tempo estimado: 30 a 45 min</small>
+          </label>
+          <label class="fulfillment-card">
+            <input type="radio" name="fulfillmentType" value="pickup" onchange="setFulfillment('pickup')">
+            <strong>Retirar no balcão</strong>
+            <small>Retire direto na pizzaria, sem taxa de entrega.</small>
+            <small class="estimate">Tempo estimado: 20 min</small>
+          </label>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="customerName">Seu nome</label>
+            <input id="customerName" name="name" autocomplete="name" placeholder="Ex.: Maria Silva" required>
+          </div>
+          <div>
+            <label for="customerPhone">WhatsApp</label>
+            <input id="customerPhone" name="phone" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" required>
+          </div>
+          <div class="address-section" id="deliveryAddressSection">
+            <h3>Endereço de entrega</h3>
+            <p>Digite o CEP para preencher rua, bairro, cidade e UF automaticamente.</p>
+            <div class="cep-row">
+              <div>
+                <label for="customerCep">CEP</label>
+                <input id="customerCep" name="postal-code" autocomplete="postal-code" inputmode="numeric" placeholder="00000-000" maxlength="9" required>
+              </div>
+              <button class="cep-button" id="cepLookupButton" type="button">Buscar CEP</button>
+            </div>
+            <div class="cep-status" id="cepStatus" role="status" aria-live="polite"></div>
+            <div class="address-grid">
+              <div class="span-2">
+                <label for="customerStreet">Rua / Avenida</label>
+                <input id="customerStreet" name="street" autocomplete="address-line1" placeholder="Ex.: Avenida Paulista" required>
+              </div>
+              <div>
+                <label for="customerNumber">Número</label>
+                <input id="customerNumber" name="number" autocomplete="address-line2" placeholder="Ex.: 1000" required>
+              </div>
+              <div>
+                <label for="customerComplement">Complemento</label>
+                <input id="customerComplement" name="complement" placeholder="Apto, bloco, casa...">
+              </div>
+              <div class="span-2">
+                <label for="customerNeighborhood">Bairro</label>
+                <input id="customerNeighborhood" name="neighborhood" placeholder="Ex.: Bela Vista" required>
+              </div>
+              <div class="span-2">
+                <label for="customerCity">Cidade</label>
+                <input id="customerCity" name="city" autocomplete="address-level2" placeholder="Ex.: São Paulo" required>
+              </div>
+              <div>
+                <label for="customerState">UF</label>
+                <input id="customerState" name="state" autocomplete="address-level1" placeholder="SP" maxlength="2" required>
+              </div>
+            </div>
+          </div>
+          <div class="full">
+            <label for="paymentMethod">Forma de pagamento</label>
+            <select id="paymentMethod" name="payment" required>
+              <option value="">Selecione a forma de pagamento</option>
+              <option value="Pix">Pix</option>
+              <option value="Cartão">Cartão</option>
+              <option value="Dinheiro">Dinheiro</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="orderNotes">Observações</label>
+            <textarea id="orderNotes" name="notes" maxlength="500" placeholder="Ex.: sem cebola, troco para R$ 100, interfone 12"></textarea>
+          </div>
+        </div>
+        <div class="final-summary">
+          <div class="totals">
+            <div><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
+            <div><span id="deliveryFeeLabel">Entrega</span><strong id="deliveryFee">R$ 0,00</strong></div>
+            <div><span>Tempo estimado</span><strong id="estimatedTime">30 a 45 min</strong></div>
+            <div class="grand"><span>Total</span><span id="grandTotal">R$ 0,00</span></div>
+          </div>
+        </div>
+        <div class="step-actions checkout-secondary-actions">
+          <button class="step-back" type="button" onclick="goToStep(2)">Voltar ao pedido</button>
+          <button class="add-more-flavors" type="button" onclick="goToStep(1)">+ Adicionar mais sabores</button>
+        </div>
+        <button class="primary-button" id="checkoutButton" type="submit">Finalizar e enviar pelo WhatsApp</button>
+        <div class="notice" id="checkoutNotice" role="status"></div>
+      </form>
+    </section>
+
+    <section class="order-step checkout-layout" id="stepConfirmation">
+      <div class="panel confirmation-panel">
+        <div class="confirmation-icon">✓</div>
+        <h2 id="confirmationTitle">Pedido registrado</h2>
+        <p class="hint" id="confirmationMessage">Agora é só enviar a mensagem no WhatsApp para a pizzaria confirmar.</p>
+        <div class="confirmation-code" id="confirmationCode">PC-0000</div>
+        <div class="confirmation-details" id="confirmationDetails"></div>
+        <div class="confirmation-actions">
+          <a id="confirmationWhatsapp" href="#" target="_blank" rel="noopener">Abrir WhatsApp novamente</a>
+          <button type="button" onclick="startNewOrder()">Fazer um novo pedido</button>
+        </div>
+        <p class="hint" style="margin-top:16px">Sem interação, você voltará automaticamente para a página inicial.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="inactivity-overlay" id="inactivityOverlay" role="alertdialog" aria-modal="true" aria-labelledby="inactivityTitle" aria-describedby="inactivityDescription">
+    <div class="inactivity-card">
+      <h2 id="inactivityTitle">Voltando para a página inicial</h2>
+      <p id="inactivityDescription">Você será direcionado automaticamente em</p>
+      <div class="inactivity-countdown" id="inactivityCountdown">10</div>
+      <p>segundos</p>
+      <div class="inactivity-actions" style="margin-top:22px">
+        <button class="inactivity-stay" type="button" onclick="stayOnConfirmation()">Continuar aqui</button>
+        <button class="inactivity-home" type="button" onclick="startNewOrder()">Ir para a página inicial agora</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    let MENU = [
+      { id: 'pepperoni-core', name: 'Pepperoni Core', category: 'salgada', price: 59.90, emoji: '🍕', image_url: 'https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/pizzaria-imagens/defaults/menu/pepperoni.jpg', description: 'Pepperoni, muçarela, molho de tomate e orégano.' },
+      { id: 'calabresa', name: 'Calabresa', category: 'salgada', price: 49.90, emoji: '🍕', image_url: 'https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/pizzaria-imagens/defaults/menu/calabresa.jpg', description: 'Calabresa fatiada, muçarela, cebola e orégano.' },
+      { id: 'portuguesa', name: 'Portuguesa', category: 'salgada', price: 52.90, emoji: '🍕', image_url: 'https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/pizzaria-imagens/defaults/menu/portuguesa.jpg', description: 'Presunto, muçarela, ovo, cebola, ervilha e azeitonas.' },
+      { id: 'frango-catupiry', name: 'Frango com Catupiry', category: 'salgada', price: 54.90, emoji: '🍕', image_url: 'https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/pizzaria-imagens/defaults/menu/frango-catupiry.jpg', description: 'Frango desfiado, Catupiry, muçarela e orégano.' },
+      { id: 'margherita', name: 'Margherita', category: 'vegetariana', price: 44.90, emoji: '🌿', image_url: 'https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/pizzaria-imagens/defaults/menu/margherita.jpg', description: 'Molho de tomate, muçarela, tomate e manjericão.' },
+      { id: 'quatro-queijos', name: 'Quatro Queijos', category: 'vegetariana', price: 54.90, emoji: '🧀', image_url: 'https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/pizzaria-imagens/defaults/menu/quatro-queijos.jpg', description: 'Muçarela, parmesão, provolone e Catupiry.' },
+      { id: 'chocolate', name: 'Chocolate', category: 'doce', price: 39.90, emoji: '🍫', image_url: 'https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/pizzaria-imagens/defaults/menu/chocolate.jpg', description: 'Chocolate cremoso e granulado.' }
+    ];
+    const SIZES = [
+      { id: 'broto', name: 'Broto', factor: 0.65 },
+      { id: 'grande', name: 'Grande', factor: 1 }
+    ];
+    let EXTRAS = [
+      { id: 'borda-catupiry', name: 'Borda de Catupiry', price: 8 },
+      { id: 'queijo-extra', name: 'Queijo extra', price: 7 },
+      { id: 'refrigerante', name: 'Refrigerante 2L', price: 12 }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const storeSlug = (params.get('loja') || '').trim().toLowerCase();
+    let store = {
+      slug: storeSlug,
+      name: 'PizzaCore',
+      whatsapp: '5511958772919',
+      delivery_fee: 7,
+      free_delivery_threshold: 80
+    };
+    let cart = [];
+    let storeAvailable = true;
+    let checkoutKey = null;
+    let checkoutSignature = null;
+    let currentStep = 1;
+    let fulfillmentType = 'delivery';
+    const ESTIMATED_TIMES = {
+      delivery: '30 a 45 min',
+      pickup: '20 min'
+    };
+    const draftStorageKey = `pizzacore.draft.${storeSlug || 'loja'}`;
+    const confirmationStorageKey = `pizzacore.lastOrder.${storeSlug || 'loja'}`;
+    const draftFieldIds = [
+      'customerName', 'customerPhone', 'customerCep', 'customerStreet',
+      'customerNumber', 'customerComplement', 'customerNeighborhood',
+      'customerCity', 'customerState', 'paymentMethod', 'orderNotes'
+    ];
+
+    let cartPopupTimer = null;
+    let confirmationInactivityTimer = null;
+    let confirmationCountdownInterval = null;
+    let confirmationReturnDeadline = null;
+    const CONFIRMATION_INACTIVITY_MS = 20000;
+    const CONFIRMATION_WARNING_MS = 10000;
+
+    function hideInactivityPopup() {
+      document.getElementById('inactivityOverlay')?.classList.remove('visible');
+    }
+
+    function clearConfirmationInactivityTimer() {
+      if (confirmationInactivityTimer) clearTimeout(confirmationInactivityTimer);
+      if (confirmationCountdownInterval) clearInterval(confirmationCountdownInterval);
+      confirmationInactivityTimer = null;
+      confirmationCountdownInterval = null;
+      confirmationReturnDeadline = null;
+      hideInactivityPopup();
+    }
+
+    function showInactivityCountdown() {
+      if (currentStep !== 4) return;
+      const overlay = document.getElementById('inactivityOverlay');
+      const countdown = document.getElementById('inactivityCountdown');
+      if (!overlay || !countdown) return;
+      const updateCountdown = () => {
+        const remainingMs = (confirmationReturnDeadline || Date.now()) - Date.now();
+        if (remainingMs <= 0) {
+          clearConfirmationInactivityTimer();
+          if (currentStep === 4) startNewOrder();
+          return;
+        }
+        countdown.textContent = Math.min(10, Math.ceil(remainingMs / 1000));
+      };
+      overlay.classList.add('visible');
+      updateCountdown();
+      if (confirmationCountdownInterval) clearInterval(confirmationCountdownInterval);
+      confirmationCountdownInterval = setInterval(updateCountdown, 250);
+    }
+
+    function stayOnConfirmation() {
+      scheduleConfirmationReturn();
+    }
+
+    function scheduleConfirmationReturn(startedAt = Date.now()) {
+      clearConfirmationInactivityTimer();
+      if (currentStep !== 4) return;
+      confirmationReturnDeadline = startedAt + CONFIRMATION_INACTIVITY_MS;
+      const warningDelay = confirmationReturnDeadline - CONFIRMATION_WARNING_MS - Date.now();
+      if (warningDelay <= 0) showInactivityCountdown();
+      else confirmationInactivityTimer = setTimeout(showInactivityCountdown, warningDelay);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentStep === 4 && confirmationReturnDeadline) {
+        const remainingMs = confirmationReturnDeadline - Date.now();
+        if (remainingMs <= CONFIRMATION_WARNING_MS) showInactivityCountdown();
+      }
+    });
+
+    ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach((eventName) => {
+      window.addEventListener(eventName, () => {
+        if (currentStep === 4) scheduleConfirmationReturn();
+      }, { passive: true });
+    });
+
+    function hideCartPopup() {
+      if (cartPopupTimer) clearTimeout(cartPopupTimer);
+      cartPopupTimer = null;
+      document.getElementById('cartBar')?.classList.remove('visible');
+      document.getElementById('cartPopupProgress')?.classList.remove('running');
+    }
+
+    function showCartPopup() {
+      if (currentStep !== 1 || !cart.length) {
+        hideCartPopup();
+        return;
+      }
+      const cartBar = document.getElementById('cartBar');
+      if (!cartBar) return;
+      cartBar.classList.add('visible');
+      const progress = document.getElementById('cartPopupProgress');
+      if (progress) {
+        progress.classList.remove('running');
+        void progress.offsetWidth;
+        progress.classList.add('running');
+      }
+      if (cartPopupTimer) clearTimeout(cartPopupTimer);
+      cartPopupTimer = setTimeout(hideCartPopup, 10000);
+    }
+
+    function saveDraft() {
+      try {
+        if (sessionStorage.getItem(confirmationStorageKey)) return;
+        const fields = {};
+        draftFieldIds.forEach((id) => {
+          const field = document.getElementById(id);
+          if (field) fields[id] = field.value;
+        });
+        const hasDraftData = cart.length || currentStep > 1 ||
+          Object.values(fields).some((value) => String(value || '').trim());
+        if (!hasDraftData) {
+          sessionStorage.removeItem(draftStorageKey);
+          return;
+        }
+        sessionStorage.setItem(draftStorageKey, JSON.stringify({
+          cart,
+          currentStep,
+          fulfillmentType,
+          checkoutKey,
+          checkoutSignature,
+          fields,
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function restoreDraft() {
+      try {
+        const draft = JSON.parse(sessionStorage.getItem(draftStorageKey) || 'null');
+        if (!draft || Date.now() - Number(draft.savedAt || 0) > 2 * 60 * 60 * 1000) return;
+        cart = Array.isArray(draft.cart) ? draft.cart : [];
+        currentStep = [1, 2, 3].includes(draft.currentStep) ? draft.currentStep : 1;
+        fulfillmentType = draft.fulfillmentType === 'pickup' ? 'pickup' : 'delivery';
+        checkoutKey = draft.checkoutKey || null;
+        checkoutSignature = draft.checkoutSignature || null;
+        draftFieldIds.forEach((id) => {
+          const field = document.getElementById(id);
+          if (field && draft.fields && typeof draft.fields[id] === 'string') field.value = draft.fields[id];
+        });
+      } catch (_) {}
+    }
+
+    function showConfirmation(order, save = true) {
+      document.getElementById('confirmationTitle').textContent = order.registered
+        ? 'Pedido registrado'
+        : 'Pedido pronto para enviar';
+      document.getElementById('confirmationMessage').textContent = order.registered
+        ? 'Agora é só enviar a mensagem no WhatsApp para a pizzaria confirmar.'
+        : 'Não conseguimos registrar automaticamente agora, mas você ainda pode confirmar direto pelo WhatsApp.';
+      document.getElementById('confirmationCode').textContent = order.code;
+      const details = [
+        `<div><strong>Itens:</strong> ${escapeHtml(order.itemsSummary)}</div>`,
+        `<div><strong>Recebimento:</strong> ${order.fulfillmentType === 'pickup' ? 'Retirar no balcão' : 'Entrega'}</div>`,
+        `<div><strong>Tempo estimado:</strong> ${escapeHtml(order.estimatedTime)}</div>`,
+        `<div><strong>Pagamento:</strong> ${escapeHtml(order.payment)}</div>`,
+        `<div><strong>Total:</strong> ${money(order.total)}</div>`
+      ];
+      document.getElementById('confirmationDetails').innerHTML = details.join('');
+      document.getElementById('confirmationWhatsapp').href = order.whatsappUrl;
+      if (save) {
+        try {
+          sessionStorage.setItem(confirmationStorageKey, JSON.stringify({ ...order, savedAt: Date.now() }));
+          sessionStorage.removeItem(draftStorageKey);
+        } catch (_) {}
+      }
+      goToStep(4);
+      scheduleConfirmationReturn(order.savedAt || Date.now());
+    }
+
+    function restoreConfirmation() {
+      try {
+        const order = JSON.parse(sessionStorage.getItem(confirmationStorageKey) || 'null');
+        if (!order || Date.now() - Number(order.savedAt || 0) > 2 * 60 * 60 * 1000) {
+          sessionStorage.removeItem(confirmationStorageKey);
+          return false;
+        }
+        showConfirmation(order, false);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function clearCustomerPageCache() {
+      // Apaga somente os dados temporários desta página. O pedido já registrado
+      // permanece salvo no Supabase e continua aparecendo no dashboard.
+      [sessionStorage, localStorage].forEach((storage) => {
+        try {
+          Object.keys(storage)
+            .filter((key) => key.startsWith('pizzacore.draft.') || key.startsWith('pizzacore.lastOrder.'))
+            .forEach((key) => storage.removeItem(key));
+        } catch (_) {}
+      });
+
+      cart = [];
+      checkoutKey = null;
+      checkoutSignature = null;
+      currentStep = 1;
+      fulfillmentType = 'delivery';
+
+      draftFieldIds.forEach((id) => {
+        const field = document.getElementById(id);
+        if (field) field.value = '';
+      });
+
+      const cepStatus = document.getElementById('cepStatus');
+      if (cepStatus) cepStatus.textContent = '';
+      const checkoutNotice = document.getElementById('checkoutNotice');
+      if (checkoutNotice) {
+        checkoutNotice.textContent = '';
+        checkoutNotice.className = 'notice';
+      }
+      document.getElementById('confirmationCode').textContent = 'PC-0000';
+      document.getElementById('confirmationDetails').innerHTML = '';
+      document.getElementById('confirmationWhatsapp').href = '#';
+      hideCartPopup();
+      hideInactivityPopup();
+    }
+
+    function startNewOrder() {
+      clearConfirmationInactivityTimer();
+      clearCustomerPageCache();
+      setFulfillment('delivery');
+      renderCart();
+      goToStep(1);
+      clearCustomerPageCache();
+    }
+
+    function goToStep(step) {
+      if ((step === 2 || step === 3) && !cart.length) {
+        try {
+          if (sessionStorage.getItem(confirmationStorageKey)) step = 4;
+        } catch (_) {}
+      }
+      if ((step === 2 || step === 3) && !cart.length) {
+        document.getElementById('cartBarSubtitle').textContent = 'Escolha pelo menos um sabor para continuar.';
+        return;
+      }
+      currentStep = step;
+      document.getElementById('stepMenu').classList.toggle('active', step === 1);
+      document.getElementById('stepReview').classList.toggle('active', step === 2);
+      document.getElementById('stepCheckout').classList.toggle('active', step === 3);
+      document.getElementById('stepConfirmation').classList.toggle('active', step === 4);
+      document.querySelector('.hero').style.display = step === 1 ? '' : 'none';
+      document.querySelectorAll('[data-step-indicator]').forEach((indicator) => {
+        const indicatorStep = Number(indicator.dataset.stepIndicator);
+        indicator.classList.toggle('active', indicatorStep === step);
+        indicator.classList.toggle('done', indicatorStep < step);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (step === 1 && cart.length) showCartPopup();
+      else hideCartPopup();
+      if (step === 4) scheduleConfirmationReturn();
+      else clearConfirmationInactivityTimer();
+      if (step < 4) saveDraft();
+    }
+
+    function setFulfillment(type) {
+      fulfillmentType = type === 'pickup' ? 'pickup' : 'delivery';
+      document.querySelectorAll('input[name="fulfillmentType"]').forEach((input) => {
+        input.checked = input.value === fulfillmentType;
+      });
+      document.getElementById('deliveryAddressSection').style.display =
+        fulfillmentType === 'delivery' ? '' : 'none';
+      document.getElementById('deliveryFeeLabel').textContent =
+        fulfillmentType === 'delivery' ? 'Entrega' : 'Retirada no balcão';
+      document.getElementById('estimatedTime').textContent = ESTIMATED_TIMES[fulfillmentType];
+      checkoutKey = null;
+      renderCart();
+    }
+
+    const money = (value) => `R$ ${Number(value || 0).toFixed(2).replace('.', ',')}`;
+    const round2 = (value) => Math.round(Number(value || 0) * 100) / 100;
+    const digits = (value) => String(value || '').replace(/\D/g, '');
+    const escapeHtml = (value) => String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    async function loadStore() {
+      if (!storeSlug) {
+        storeAvailable = false;
+        document.getElementById('menuGrid').innerHTML = '<div class="empty">Link incompleto. Abra o link público enviado pela pizzaria.</div>';
+        document.getElementById('checkoutButton').disabled = true;
+        document.getElementById('checkoutButton').textContent = 'Link incompleto';
+        showNotice('warning', 'Este endereço não informa qual pizzaria você quer acessar.');
+        renderCart();
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.rpc('get_storefront_public', { p_slug: storeSlug });
+        if (error) throw error;
+        if (!data || !data.store) {
+          storeAvailable = false;
+          document.getElementById('menuGrid').innerHTML = '<div class="empty">Esta pizzaria não foi encontrada ou está fechada para pedidos online.</div>';
+          document.getElementById('checkoutButton').disabled = true;
+          document.getElementById('checkoutButton').textContent = 'Loja indisponível';
+          showNotice('warning', 'Confira o link da pizzaria ou peça o link correto para a loja.');
+          renderCart();
+          return;
+        }
+        store = { ...store, ...data.store };
+        MENU = Array.isArray(data.menu) ? data.menu : [];
+        EXTRAS = Array.isArray(data.extras) ? data.extras : [];
+        document.title = `${store.name} — Peça sua pizza`;
+        document.getElementById('storeBrandName').textContent = store.name;
+        document.getElementById('freeDeliveryBadge').textContent =
+          `Entrega grátis acima de ${money(store.free_delivery_threshold)}`;
+        cart = cart.filter((item) => MENU.some((pizza) => pizza.id === item.pizzaId));
+        renderMenu(document.querySelector('.filter.active')?.dataset.filter || 'todas');
+      } catch (_) {
+        // Sem conexão com o Supabase, mantém o cardápio de reserva e o WhatsApp.
+        showNotice('warning', 'Não consegui carregar os dados atualizados da loja. Você ainda pode tentar enviar pelo WhatsApp.');
+      }
+      renderCart();
+    }
+
+    function unitPrice(item) {
+      const pizza = MENU.find((entry) => entry.id === item.pizzaId);
+      const size = SIZES.find((entry) => entry.id === item.sizeId) || SIZES[1];
+      const extrasTotal = item.extras.reduce((sum, extraId) => {
+        const extra = EXTRAS.find((entry) => entry.id === extraId);
+        return sum + (extra ? extra.price : 0);
+      }, 0);
+      const basePrice = pizza ? Number(pizza.base_price ?? pizza.price ?? 0) : 0;
+      return round2(basePrice * size.factor + extrasTotal);
+    }
+
+    function cartTotals() {
+      const subtotal = round2(cart.reduce((sum, item) => sum + unitPrice(item) * item.quantity, 0));
+      const delivery = fulfillmentType === 'delivery' && cart.length && subtotal < Number(store.free_delivery_threshold || 80)
+        ? round2(store.delivery_fee || 7)
+        : 0;
+      return { subtotal, delivery, total: round2(subtotal + delivery) };
+    }
+
+    function renderMenu(filter = 'todas') {
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = '';
+      if (!MENU.length) {
+        grid.innerHTML = '<div class="empty">O cardápio desta pizzaria ainda está sendo montado.</div>';
+        return;
+      }
+      MENU.filter((pizza) => filter === 'todas' || pizza.category === filter).forEach((pizza) => {
+        const card = document.createElement('article');
+        card.className = 'pizza-card';
+        card.innerHTML = `
+          <div class="pizza-art"><img src="${escapeHtml(pizza.image_url || 'https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/pizzaria-imagens/defaults/menu/pepperoni.jpg')}" alt="Foto da pizza ${escapeHtml(pizza.name)}" loading="lazy"></div>
+          <div class="pizza-body">
+            <h3>${escapeHtml(pizza.name)}</h3>
+            <p>${escapeHtml(pizza.description || '')}</p>
+            <label for="size-${pizza.id}">Tamanho</label>
+            <select id="size-${pizza.id}">
+              ${SIZES.map((size) => `<option value="${size.id}" ${size.id === 'grande' ? 'selected' : ''}>${size.name} — ${money(Number(pizza.base_price ?? pizza.price ?? 0) * size.factor)}</option>`).join('')}
+            </select>
+            <div class="extras">
+              ${EXTRAS.map((extra) => `
+                <label>
+                  <input type="checkbox" value="${extra.id}" data-extra-for="${pizza.id}">
+                  ${escapeHtml(extra.name)} (+ ${money(extra.price)})
+                </label>`).join('')}
+            </div>
+            <div class="card-foot">
+              <span class="price" id="price-${pizza.id}">${money(Number(pizza.base_price ?? pizza.price ?? 0))}</span>
+              <button class="add-button" type="button">Adicionar</button>
+            </div>
+          </div>`;
+
+        const updatePrice = () => {
+          const sizeId = card.querySelector('select').value;
+          const extras = [...card.querySelectorAll('input[type="checkbox"]:checked')].map((input) => input.value);
+          card.querySelector(`#price-${pizza.id}`).textContent = money(unitPrice({ pizzaId: pizza.id, sizeId, extras }));
+        };
+        card.querySelector('select').addEventListener('change', updatePrice);
+        card.querySelectorAll('input[type="checkbox"]').forEach((input) => input.addEventListener('change', updatePrice));
+        card.querySelector('.add-button').addEventListener('click', () => {
+          const sizeId = card.querySelector('select').value;
+          const extras = [...card.querySelectorAll('input[type="checkbox"]:checked')].map((input) => input.value).sort();
+          const key = [pizza.id, sizeId, extras.join(',')].join('|');
+          const existing = cart.find((item) => item.key === key);
+          if (existing) existing.quantity += 1;
+          else cart.push({ key, pizzaId: pizza.id, sizeId, extras, quantity: 1 });
+          checkoutKey = null;
+          renderCart(true);
+          const addButton = card.querySelector('.add-button');
+          const originalText = addButton.textContent;
+          addButton.textContent = 'Adicionado ✓';
+          setTimeout(() => { addButton.textContent = originalText; }, 1200);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderCart(showPopup = false) {
+      const list = document.getElementById('cartItems');
+      const totals = cartTotals();
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('subtotal').textContent = money(totals.subtotal);
+      document.getElementById('reviewSubtotal').textContent = money(totals.subtotal);
+      document.getElementById('reviewTotal').textContent = money(totals.subtotal);
+      document.getElementById('deliveryFee').textContent = fulfillmentType === 'pickup'
+        ? 'Sem taxa'
+        : (cart.length && totals.delivery === 0 ? 'Grátis' : money(totals.delivery));
+      document.getElementById('grandTotal').textContent = money(totals.total);
+      document.getElementById('continueToReview').disabled = !cart.length;
+      document.getElementById('continueToCheckout').disabled = !cart.length;
+      document.getElementById('cartBarTitle').textContent = cart.length
+        ? `${count} ${count === 1 ? 'item' : 'itens'} • ${money(totals.subtotal)}`
+        : 'Seu pedido está vazio';
+      document.getElementById('cartBarSubtitle').textContent = cart.length
+        ? 'Você pode adicionar mais sabores ou revisar o pedido.'
+        : 'Escolha pelo menos um sabor para continuar.';
+
+      const threshold = Number(store.free_delivery_threshold || 80);
+      const missing = Math.max(0, threshold - totals.subtotal);
+      document.getElementById('freeDeliveryProgress').style.width = `${Math.min(100, threshold ? totals.subtotal / threshold * 100 : 100)}%`;
+      document.getElementById('freeDeliveryHint').textContent = !cart.length
+        ? 'Adicione itens para ver o total.'
+        : missing > 0
+          ? `Faltam ${money(missing)} para entrega grátis.`
+          : 'Você ganhou entrega grátis.';
+
+      list.innerHTML = '';
+      if (!cart.length) {
+        list.innerHTML = '<div class="empty">Seu pedido ainda está vazio.</div>';
+        hideCartPopup();
+        saveDraft();
+        return;
+      }
+      cart.forEach((item, index) => {
+        const pizza = MENU.find((entry) => entry.id === item.pizzaId);
+        const size = SIZES.find((entry) => entry.id === item.sizeId);
+        const extras = item.extras.map((extraId) => EXTRAS.find((entry) => entry.id === extraId)?.name).filter(Boolean);
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+          <div>
+            <strong>${pizza?.name || 'Pizza'} (${size?.name || ''})</strong>
+            <small>${extras.length ? `Adicionais: ${extras.join(', ')}<br>` : ''}${money(unitPrice(item))} cada</small>
+          </div>
+          <div>
+            <div class="qty">
+              <button type="button" aria-label="Diminuir">−</button>
+              <strong>${item.quantity}</strong>
+              <button type="button" aria-label="Aumentar">+</button>
+            </div>
+            <strong>${money(unitPrice(item) * item.quantity)}</strong>
+          </div>`;
+        const [minus, plus] = row.querySelectorAll('.qty button');
+        minus.addEventListener('click', () => {
+          item.quantity -= 1;
+          if (item.quantity <= 0) cart.splice(index, 1);
+          checkoutKey = null;
+          renderCart();
+        });
+        plus.addEventListener('click', () => {
+          item.quantity += 1;
+          checkoutKey = null;
+          renderCart();
+        });
+        list.appendChild(row);
+      });
+      if (showPopup) showCartPopup();
+      saveDraft();
+    }
+
+    function orderItemsPayload() {
+      return cart.map((item) => {
+        const pizza = MENU.find((entry) => entry.id === item.pizzaId);
+        const size = SIZES.find((entry) => entry.id === item.sizeId);
+        return {
+          menu_item_id: pizza?.id || null,
+          name: pizza?.name || 'Pizza',
+          size: size?.name || '',
+          extras: item.extras.map((extraId) => EXTRAS.find((entry) => entry.id === extraId)?.name).filter(Boolean),
+          quantity: item.quantity,
+          unit_price: unitPrice(item)
+        };
+      });
+    }
+
+    function whatsappMessage({ code, customer, payment, notes, items, totals }) {
+      const lines = [
+        `Olá, ${store.name}! Quero fazer um pedido pelo site.`,
+        '',
+        `Código: ${code}`,
+        '',
+        ...items.map((item) => {
+          const extras = item.extras.length ? ` + ${item.extras.join(', ')}` : '';
+          return `${item.quantity}x ${item.name} (${item.size})${extras} — ${money(item.unit_price * item.quantity)}`;
+        }),
+        '',
+        `Subtotal: ${money(totals.subtotal)}`,
+        customer.fulfillment_type === 'pickup'
+          ? 'Retirada no balcão: sem taxa'
+          : `Entrega: ${totals.delivery === 0 ? 'Grátis' : money(totals.delivery)}`,
+        `Total: ${money(totals.total)}`,
+        '',
+        `Nome: ${customer.name}`,
+        `Telefone: ${customer.phone}`,
+        customer.fulfillment_type === 'pickup'
+          ? 'Forma de recebimento: Retirar no balcão'
+          : 'Forma de recebimento: Entrega',
+        `Tempo estimado: ${customer.estimated_time}`
+      ];
+      if (customer.fulfillment_type === 'delivery') {
+        lines.push(
+          'Endereço de entrega:',
+          `${customer.street}, ${customer.number}${customer.complement ? ` - ${customer.complement}` : ''}`,
+          `${customer.neighborhood} - ${customer.city}/${customer.state}`,
+          `CEP: ${customer.cep}`
+        );
+      }
+      lines.push(`Pagamento: ${payment}`);
+      if (notes) lines.push(`Observações: ${notes}`);
+      return lines.join('\n');
+    }
+
+    function showNotice(type, html) {
+      const notice = document.getElementById('checkoutNotice');
+      notice.className = `notice show ${type}`;
+      notice.innerHTML = html;
+    }
+
+    function makeIdempotencyKey() {
+      if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+      return `pedido-${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    document.getElementById('filters').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-filter]');
+      if (!button) return;
+      document.querySelectorAll('.filter').forEach((entry) => entry.classList.toggle('active', entry === button));
+      renderMenu(button.dataset.filter);
+    });
+
+    let cepLookupTimer = null;
+    let lastCepLookup = '';
+    let cepLookupInFlight = '';
+
+    function formatCep(value) {
+      const cep = digits(value).slice(0, 8);
+      return cep.length > 5 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep;
+    }
+
+    function setCepStatus(type, message) {
+      const status = document.getElementById('cepStatus');
+      status.className = `cep-status show ${type}`;
+      status.textContent = message;
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function lookupCep(force = false) {
+      const input = document.getElementById('customerCep');
+      const button = document.getElementById('cepLookupButton');
+      const cep = digits(input.value);
+      input.value = formatCep(cep);
+      if (cep.length !== 8) {
+        if (force) setCepStatus('warning', 'Digite um CEP com 8 números para buscar o endereço.');
+        return;
+      }
+      if (!force && (cep === lastCepLookup || cep === cepLookupInFlight)) return;
+
+      cepLookupInFlight = cep;
+      button.disabled = true;
+      button.textContent = 'Buscando...';
+      setCepStatus('warning', 'Buscando endereço pelo CEP...');
+
+      let address = null;
+      try {
+        const data = await fetchJsonWithTimeout(`https://viacep.com.br/ws/${cep}/json/`);
+        if (!data.erro) {
+          address = {
+            street: data.logradouro || '',
+            neighborhood: data.bairro || '',
+            city: data.localidade || '',
+            state: data.uf || ''
+          };
+        }
+      } catch (_) {
+        // Tenta a BrasilAPI abaixo.
+      }
+
+      if (!address) {
+        try {
+          const data = await fetchJsonWithTimeout(`https://brasilapi.com.br/api/cep/v2/${cep}`);
+          address = {
+            street: data.street || '',
+            neighborhood: data.neighborhood || '',
+            city: data.city || '',
+            state: data.state || ''
+          };
+        } catch (_) {
+          address = null;
+        }
+      }
+
+      cepLookupInFlight = '';
+      button.disabled = false;
+      button.textContent = 'Buscar CEP';
+
+      if (!address || (!address.city && !address.street)) {
+        setCepStatus('error', 'Não encontramos esse CEP. Confira os números ou preencha o endereço manualmente.');
+        return;
+      }
+
+      if (address.street) document.getElementById('customerStreet').value = address.street;
+      if (address.neighborhood) document.getElementById('customerNeighborhood').value = address.neighborhood;
+      if (address.city) document.getElementById('customerCity').value = address.city;
+      if (address.state) document.getElementById('customerState').value = address.state.toUpperCase();
+      lastCepLookup = cep;
+      setCepStatus('success', 'Endereço encontrado. Confira os dados e informe o número.');
+      if (!document.getElementById('customerNumber').value.trim()) {
+        document.getElementById('customerNumber').focus();
+      }
+    }
+
+    document.getElementById('customerCep').addEventListener('input', (event) => {
+      event.target.value = formatCep(event.target.value);
+      clearTimeout(cepLookupTimer);
+      if (digits(event.target.value).length === 8) {
+        cepLookupTimer = setTimeout(() => lookupCep(), 350);
+      }
+    });
+    document.getElementById('customerCep').addEventListener('blur', () => lookupCep());
+    document.getElementById('cepLookupButton').addEventListener('click', () => lookupCep(true));
+    document.getElementById('customerState').addEventListener('input', (event) => {
+      event.target.value = event.target.value.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase();
+    });
+
+    document.getElementById('customerPhone').addEventListener('input', (event) => {
+      let value = digits(event.target.value);
+      if (value.startsWith('55') && value.length > 11) value = value.slice(2);
+      value = value.slice(0, 11);
+      if (value.length > 6) event.target.value = `(${value.slice(0, 2)}) ${value.slice(2, value.length - 4)}-${value.slice(-4)}`;
+      else if (value.length > 2) event.target.value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+      else event.target.value = value;
+    });
+
+    document.getElementById('checkoutForm').addEventListener('input', saveDraft);
+    document.getElementById('checkoutForm').addEventListener('change', saveDraft);
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('checkoutButton');
+      if (button.disabled) return;
+
+      const customer = {
+        name: document.getElementById('customerName').value.trim(),
+        phone: digits(document.getElementById('customerPhone').value),
+        cep: formatCep(document.getElementById('customerCep').value),
+        street: document.getElementById('customerStreet').value.trim(),
+        number: document.getElementById('customerNumber').value.trim(),
+        complement: document.getElementById('customerComplement').value.trim(),
+        neighborhood: document.getElementById('customerNeighborhood').value.trim(),
+        city: document.getElementById('customerCity').value.trim(),
+        state: document.getElementById('customerState').value.trim().toUpperCase(),
+        fulfillment_type: fulfillmentType,
+        estimated_time: ESTIMATED_TIMES[fulfillmentType]
+      };
+      customer.address = fulfillmentType === 'pickup'
+        ? 'Retirada no balcão'
+        : `${customer.street}, ${customer.number}${customer.complement ? ` - ${customer.complement}` : ''} - ${customer.neighborhood} - ${customer.city}/${customer.state} - CEP ${customer.cep}`;
+      if (customer.phone.startsWith('55') && customer.phone.length > 11) customer.phone = customer.phone.slice(2);
+      const payment = document.getElementById('paymentMethod').value;
+      const notes = document.getElementById('orderNotes').value.trim();
+      const items = orderItemsPayload();
+      const totals = cartTotals();
+
+      if (!storeAvailable) return showNotice('warning', 'Esta loja está indisponível para pedidos online.');
+      if (!cart.length) return showNotice('warning', 'Adicione pelo menos uma pizza ao pedido.');
+      if (customer.name.length < 2) return showNotice('warning', 'Informe seu nome para continuar.');
+      if (![10, 11].includes(customer.phone.length)) return showNotice('warning', 'Informe um WhatsApp válido com DDD.');
+      if (!payment) return showNotice('warning', 'Selecione a forma de pagamento antes de finalizar.');
+      if (fulfillmentType === 'delivery') {
+        if (digits(customer.cep).length !== 8) return showNotice('warning', 'Informe um CEP válido com 8 números.');
+        if (customer.street.length < 3) return showNotice('warning', 'Informe a rua ou avenida de entrega.');
+        if (!customer.number) return showNotice('warning', 'Informe o número do endereço.');
+        if (customer.neighborhood.length < 2) return showNotice('warning', 'Informe o bairro de entrega.');
+        if (customer.city.length < 2) return showNotice('warning', 'Informe a cidade de entrega.');
+        if (!/^[A-Z]{2}$/.test(customer.state)) return showNotice('warning', 'Informe a UF com 2 letras, por exemplo SP.');
+      }
+
+      const signature = JSON.stringify({ customer, payment, notes, items, totals, storeSlug });
+      if (!checkoutKey || checkoutSignature !== signature) {
+        checkoutKey = makeIdempotencyKey();
+        checkoutSignature = signature;
+      }
+
+      saveDraft();
+
+      // Abre a aba ainda no clique para o navegador não bloquear depois da gravação.
+      const whatsappWindow = window.open('', '_blank');
+      if (whatsappWindow) {
+        whatsappWindow.document.write('<title>Preparando pedido…</title><p style="font-family:Arial,sans-serif;padding:24px">Preparando seu pedido…</p>');
+        whatsappWindow.document.close();
+      }
+
+      button.disabled = true;
+      button.textContent = 'Registrando pedido…';
+      let code = `PC-${Math.floor(1000 + Math.random() * 9000)}`;
+      let registered = false;
+      let whatsapp = store.whatsapp;
+
+      try {
+        const rpc = supabaseClient.rpc('create_storefront_order', {
+          p_slug: storeSlug,
+          p_idempotency_key: checkoutKey,
+          p_customer: customer,
+          p_items: items,
+          p_payment_method: payment,
+          p_notes: notes || null,
+          p_subtotal: totals.subtotal,
+          p_delivery_fee: totals.delivery,
+          p_total: totals.total
+        });
+        const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000));
+        const { data, error } = await Promise.race([rpc, timeout]);
+        if (error) throw error;
+        if (data?.code) code = data.code;
+        if (data?.whatsapp) whatsapp = data.whatsapp;
+        registered = true;
+      } catch (_) {
+        registered = false;
+      }
+
+      const message = whatsappMessage({ code, customer, payment, notes, items, totals });
+      const whatsappUrl = `https://wa.me/${digits(whatsapp)}?text=${encodeURIComponent(message)}`;
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.href = whatsappUrl;
+
+      const confirmation = {
+        code,
+        registered,
+        whatsappUrl,
+        fulfillmentType,
+        estimatedTime: ESTIMATED_TIMES[fulfillmentType],
+        payment,
+        total: totals.total,
+        itemsSummary: items.map((item) => `${item.quantity}x ${item.name} (${item.size})`).join(', ')
+      };
+      cart = [];
+      checkoutKey = null;
+      checkoutSignature = null;
+      button.disabled = false;
+      button.textContent = 'Finalizar e enviar pelo WhatsApp';
+      showConfirmation(confirmation);
+      renderCart();
+    });
+
+    renderMenu();
+    restoreDraft();
+    setFulfillment(fulfillmentType);
+    renderCart();
+    if (!restoreConfirmation()) goToStep(currentStep);
+    loadStore();
+  </script>
+</body>
+</html>

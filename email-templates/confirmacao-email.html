@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { margin: 0; padding: 0; background-color: #FFEA00; font-family: 'Montserrat', Helvetica, Arial, sans-serif; }
+        .wrapper { width: 100%; table-layout: fixed; background-color: #FFEA00; padding-bottom: 40px; }
+        .main { background-color: #ffffff; margin: 0 auto; width: 100%; max-width: 500px; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header { padding: 30px; text-align: center; background-color: #FFEA00; }
+        .content { padding: 40px 35px; text-align: center; color: #000000; }
+        h1 { font-size: 24px; font-weight: 800; margin-bottom: 20px; }
+        p { font-size: 16px; line-height: 1.5; margin-bottom: 30px; color: #333333; }
+        .btn-primary {
+            background-color: #FF4500;
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 18px 30px;
+            border-radius: 14px;
+            font-weight: 800;
+            display: inline-block;
+            font-size: 18px;
+        }
+        .footer { padding: 20px; text-align: center; font-size: 13px; color: #666666; }
+        .link-alt { font-size: 12px; color: #999999; word-break: break-all; margin-top: 25px; }
+    </style>
+</head>
+<body>
+    <center class="wrapper">
+        <div class="header">
+            <img src="https://mkysdxqdkbhaeqzlmixw.supabase.co/storage/v1/object/public/imagens/image-removebg-preview%20(12).png" alt="PizzaCore Logo" width="180" style="display: block; margin: 0 auto;">
+        </div>
+        <div class="main">
+            <div class="content">
+                <h1>Falta pouco para sua pizza! 🍕</h1>
+                <p>Obrigado por se cadastrar no <strong>PizzaCore</strong>. Para ativar sua conta e acessar seu dashboard, clique no botão abaixo:</p>
+                <a href="{{ .ConfirmationURL }}" class="btn-primary">CONFIRMAR E-MAIL</a>
+
+                <p class="link-alt">Se o botão não funcionar, copie e cole este link no navegador:<br>{{ .ConfirmationURL }}</p>
+            </div>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 PizzaCore - Gestão Inteligente de Pizzarias.</p>
+        </div>
+    </center>
+</body>
+</html>

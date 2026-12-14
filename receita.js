@@ -6,6 +6,16 @@ const STOCK_KEY_HIST = 'pizzacore.stock.history.v1';
 
 let tempIngredients = []; 
 
+// Escapa texto digitado pelo usuário antes de entrar em innerHTML.
+// Sem isso, um nome como <img onerror=...> cadastrado (e agora sincronizado
+// via Supabase) executaria código no navegador de quem abre o dashboard.
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+
 // --- FUNÇÕES DE LEITURA ---
 function getRecipes() { return JSON.parse(localStorage.getItem(RECIPES_KEY)) || []; }
 function getStockProd() { return JSON.parse(localStorage.getItem(STOCK_KEY_PROD)) || []; }
@@ -68,7 +78,7 @@ function renderTempIngredients() {
     tempIngredients.forEach((item, idx) => {
         const tag = document.createElement('div');
         tag.style.cssText = "background: #fff; padding: 5px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px;";
-        tag.innerHTML = `<b>${item.name}</b>: ${item.qty}${item.unit} <i class="fa-solid fa-trash" style="cursor: pointer; color: red; margin-left: 5px;" onclick="removeTempIngredient(${idx})"></i>`;
+        tag.innerHTML = `<b>${escapeHtml(item.name)}</b>: ${escapeHtml(item.qty)}${escapeHtml(item.unit)} <i class="fa-solid fa-trash" style="cursor: pointer; color: red; margin-left: 5px;" onclick="removeTempIngredient(${idx})"></i>`;
         container.appendChild(tag);
     });
 }
@@ -123,13 +133,13 @@ function renderSavedRecipes() {
             <div class="client-info">
                 <div class="client-name">
                     <i class="fa-solid fa-utensils" style="color:#666; margin-right:8px;"></i> 
-                    ${r.name} 
+                    ${escapeHtml(r.name)} 
                     <span style="color: #0A7D2C; font-weight: bold; margin-left: 10px;">${priceDisplay}</span>
                 </div>
-                <div class="client-phone" style="font-size: 11px; color:#666;">${ingText}</div>
+                <div class="client-phone" style="font-size: 11px; color:#666;">${escapeHtml(ingText)}</div>
             </div>
             <div class="client-actions">
-                <button type="button" class="clients-btn clients-btn-small clients-btn-danger" onclick="deleteRecipe('${r.id}')">
+                <button type="button" class="clients-btn clients-btn-small clients-btn-danger" onclick="deleteRecipe('${escapeHtml(r.id)}')">
                     <i class="fa-solid fa-trash"></i>
                 </button>
             </div>
@@ -161,12 +171,54 @@ function populateOrderRecipeSelect() {
     });
 }
 
-// Agora retorna um OBJETO com { nome, preçoTotal } para o pedido salvar
-function processOrderStockDeduction(recipeId, quantity) {
-    const recipes = getRecipes();
-    const recipe = recipes.find(r => r.id === recipeId);
-    
+// Saldo atual de um produto: soma de todas as movimentações dele
+function getStockLevelByName(productName) {
+    return getStockHist()
+        .filter(h => h.productName === productName)
+        .reduce((sum, h) => sum + (Number(h.quantity) || 0), 0);
+}
+
+// Confere se há estoque para a receita x quantidade, sem baixar nada.
+// Retorna { recipe, shortages: [{ name, unit, available, needed }] }
+function checkRecipeStock(recipeId, quantity) {
+    const recipe = getRecipes().find(r => r.id === recipeId);
+    if (!recipe) return { recipe: null, shortages: [] };
+
+    // Agrupa ingredientes repetidos para não conferir o mesmo saldo duas vezes
+    const neededByName = {};
+    (recipe.ingredients || []).forEach(ing => {
+        const needed = (Number(ing.qty) || 0) * quantity;
+        if (!neededByName[ing.name]) {
+            neededByName[ing.name] = { name: ing.name, unit: ing.unit, needed: 0 };
+        }
+        neededByName[ing.name].needed += needed;
+    });
+
+    const shortages = Object.values(neededByName)
+        .map(item => ({ ...item, available: getStockLevelByName(item.name) }))
+        .filter(item => item.available + 1e-9 < item.needed);
+
+    return { recipe, shortages };
+}
+
+function formatStockShortages(shortages) {
+    return shortages
+        .map(s => `${s.name}: tem ${s.available}${s.unit || ''}, precisa de ${s.needed}${s.unit || ''}`)
+        .join('\n');
+}
+
+// Agora retorna um OBJETO com { nome, preçoTotal } para o pedido salvar.
+// Se faltar estoque e allowInsufficient não for true, não baixa nada e
+// retorna { error: 'insufficient_stock', name, shortages }.
+function processOrderStockDeduction(recipeId, quantity, options = {}) {
+    if (!Number.isFinite(quantity) || quantity <= 0) return null;
+
+    const { recipe, shortages } = checkRecipeStock(recipeId, quantity);
+
     if(!recipe) return null;
+    if (shortages.length > 0 && !options.allowInsufficient) {
+        return { error: 'insufficient_stock', name: recipe.name, shortages };
+    }
 
     const history = getStockHist();
     const now = new Date().toISOString();
